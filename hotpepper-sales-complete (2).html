@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ホットペッパー営業支援ツール - 完全版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f7f7f7;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background: #e8e8e8;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .api-setup {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 5px solid #f39c12;
+        }
+
+        .api-setup.configured {
+            background: linear-gradient(135deg, #a8e6cf 0%, #56ab91 100%);
+            border-left: 5px solid #27ae60;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 200px;
+            font-family: monospace;
+            line-height: 1.6;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-map {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .route-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 15px;
+            background: #f0f9ff;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .restaurant-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .restaurant-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .restaurant-card:hover {
+            border-color: #ff6b6b;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .restaurant-card.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .restaurant-card.target-a {
+            border-left: 5px solid #10b981;
+        }
+
+        .restaurant-card.target-b {
+            border-left: 5px solid #f59e0b;
+        }
+
+        .restaurant-card.target-c {
+            border-left: 5px solid #6b7280;
+        }
+
+        .restaurant-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .restaurant-name-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .route-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .restaurant-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .restaurant-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .tag-target-a {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .tag-target-b {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .tag-target-c {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .tag-status {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .tag-next-visit {
+            background: #fce7f3;
+            color: #9f1239;
+        }
+
+        .restaurant-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .detail-item strong {
+            color: #333;
+        }
+
+        .detail-item a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .detail-item a:hover {
+            text-decoration: underline;
+        }
+
+        .phone-link {
+            color: #10b981;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .phone-link:hover {
+            text-decoration: underline;
+        }
+
+        .sales-info {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .sales-info h4 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #92400e;
+        }
+
+        .visit-history {
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .visit-history h4 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #1e40af;
+        }
+
+        .visit-item {
+            padding: 8px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .restaurant-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-visit {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-small:hover {
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #ffc107;
+            margin-bottom: 20px;
+        }
+
+        .success-box {
+            background: #d1fae5;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #10b981;
+            margin-bottom: 20px;
+        }
+
+        .processing {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .processing.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b6b;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-preview {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 12px;
+        }
+
+        .results-preview.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ ホットペッパー営業支援ツール</h1>
+            <div class="badge">食べログ自動抽出</div>
+            <div class="badge">ルート最適化</div>
+            <div class="badge">訪問履歴管理</div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="extract">📥 食べログ抽出</div>
+            <div class="tab" data-tab="list">📋 営業リスト</div>
+            <div class="tab" data-tab="history">🔄 更新履歴</div>
+            <div class="tab" data-tab="settings">⚙️ 設定</div>
+        </div>
+
+        <!-- 抽出タブ -->
+        <div id="extract-tab" class="tab-content active">
+            <div id="api-setup-notice" class="api-setup">
+                <h3 style="margin-bottom: 10px;">🔑 Gemini APIキー設定</h3>
+                <p style="margin-bottom: 15px;">AI自動抽出には無料のGemini APIキーが必要です</p>
+                <div style="display: flex; gap: 10px;">
+                    <input type="password" id="quick-api-key" placeholder="APIキーを入力（AIzaSy...）" style="flex: 1; padding: 12px; border-radius: 8px; border: 2px solid rgba(0,0,0,0.1);">
+                    <button class="btn btn-primary" id="save-api-btn">設定する</button>
+                </div>
+                <p style="margin-top: 10px; font-size: 13px;">
+                    <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: #ff6b6b;">APIキーを取得</a>
+                </p>
+            </div>
+
+            <div class="info-box">
+                <h3 style="margin-bottom: 10px;">📋 使い方</h3>
+                <ol style="margin-left: 20px; line-height: 1.8;">
+                    <li>食べログの「ニューオープン」ページを開く</li>
+                    <li>ページ全体を選択（Ctrl+A または Cmd+A）</li>
+                    <li>コピー（Ctrl+C または Cmd+C）</li>
+                    <li>下のテキストエリアに貼り付け（Ctrl+V または Cmd+V）</li>
+                    <li>「AI自動抽出」ボタンをクリック</li>
+                </ol>
+            </div>
+
+            <div class="input-group">
+                <label>📋 食べログページをコピー&ペースト</label>
+                <textarea id="tabelog-input" placeholder="食べログの「ニューオープン」ページ全体をコピーして、ここに貼り付けてください。"></textarea>
+            </div>
+
+            <button class="btn btn-primary" id="extract-btn" style="width: 100%; font-size: 18px; padding: 18px;" disabled>
+                🤖 AI自動抽出
+            </button>
+
+            <div class="processing" id="processing">
+                <div class="spinner"></div>
+                <h3>AI解析中...</h3>
+                <p>食べログ情報を抽出しています</p>
+            </div>
+
+            <div class="results-preview" id="results-preview">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3>🎯 抽出結果（<span id="results-count">0</span>件）</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-success" id="add-all-btn">すべて追加</button>
+                        <button class="btn btn-secondary" id="clear-results-btn">クリア</button>
+                    </div>
+                </div>
+                <div id="results-container"></div>
+            </div>
+        </div>
+
+        <!-- 営業リストタブ -->
+        <div id="list-tab" class="tab-content">
+            <!-- ダッシュボード -->
+            <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 5px solid #f59e0b;">
+                <h3 style="margin-bottom: 15px; color: #92400e;">📊 最近の動き</h3>
+                <div id="dashboard-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                    <div style="background: white; padding: 15px; border-radius: 8px;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 5px;">🔥 今週の更新</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #f59e0b;" id="dash-week-updates">0件</div>
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 8px;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 5px;">⭐ ネット予約追加</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #10b981;" id="dash-net-added">0件</div>
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 8px;">
+                        <div style="font-size: 12px; color: #666; margin-bottom: 5px;">📞 電話番号追加</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #3b82f6;" id="dash-phone-added">0件</div>
+                    </div>
+                </div>
+                <div id="dashboard-hot" style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+                    <div style="font-weight: 600; margin-bottom: 10px; color: #92400e;">🔥 ホット情報</div>
+                    <div id="hot-updates-list" style="font-size: 13px; line-height: 1.8;"></div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="number" id="stat-total">0</div>
+                    <div class="label">総店舗数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="stat-target-a">0</div>
+                    <div class="label">ターゲットA</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="stat-unvisited">0</div>
+                    <div class="label">未訪問</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="stat-contracted">0</div>
+                    <div class="label">契約済み</div>
+                </div>
+            </div>
+
+            <div class="route-actions">
+                <span id="selected-count" style="font-weight: 600;">0件選択中</span>
+                <button class="btn btn-map" id="show-map-btn" disabled>🗺️ 選択した店舗の地図を表示</button>
+                <button class="btn btn-delete" id="delete-selected-btn" disabled style="background: #ef4444; color: white;">🗑️ 選択した店舗を削除</button>
+                <button class="btn btn-secondary" id="select-all-btn">すべて選択</button>
+                <button class="btn btn-secondary" id="deselect-all-btn">選択解除</button>
+            </div>
+
+            <div class="filter-bar">
+                <select id="filter-target">
+                    <option value="all">すべて</option>
+                    <option value="A">ターゲットA</option>
+                    <option value="B">ターゲットB</option>
+                    <option value="C">ターゲットC</option>
+                    <option value="unset">未設定</option>
+                </select>
+                <select id="filter-status">
+                    <option value="all">すべて</option>
+                    <option value="未訪問">未訪問</option>
+                    <option value="訪問済み">訪問済み</option>
+                    <option value="契約済み">契約済み</option>
+                    <option value="見送り">見送り</option>
+                </select>
+                <select id="filter-netreservation">
+                    <option value="all">ネット予約：すべて</option>
+                    <option value="true">あり</option>
+                    <option value="false">なし</option>
+                    <option value="null">不明</option>
+                </select>
+                <select id="filter-phone">
+                    <option value="all">電話番号：すべて</option>
+                    <option value="yes">登録済み</option>
+                    <option value="no">未登録</option>
+                </select>
+                <select id="filter-updated">
+                    <option value="all">更新：すべて</option>
+                    <option value="today">今日</option>
+                    <option value="week">今週</option>
+                    <option value="month">今月</option>
+                </select>
+                <input type="text" id="filter-search" placeholder="店舗名・住所で検索">
+                <select id="sort-by">
+                    <option value="opendate-desc">オープン日が新しい順</option>
+                    <option value="opendate-asc">オープン日が古い順</option>
+                    <option value="target-asc">ターゲット度順</option>
+                    <option value="nextvisit-asc">次回訪問日が近い順</option>
+                    <option value="updated-desc">更新日が新しい順</option>
+                    <option value="name-asc">店舗名順</option>
+                </select>
+                <button class="btn btn-success" id="export-csv-btn">📥 CSV出力</button>
+                <button class="btn btn-success" id="export-excel-btn">📥 Excel出力</button>
+            </div>
+
+            <div class="restaurant-list" id="restaurant-list"></div>
+        </div>
+
+        <!-- 更新履歴タブ -->
+        <div id="history-tab" class="tab-content">
+            <div style="background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 5px solid #3b82f6;">
+                <h2 style="margin-bottom: 10px; color: #1e40af;">🔄 更新履歴</h2>
+                <p style="color: #1e40af; font-size: 14px;">店舗情報の変更履歴を時系列で確認できます</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <select id="history-filter" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                    <option value="all">すべて</option>
+                    <option value="today">今日</option>
+                    <option value="week">今週</option>
+                    <option value="month">今月</option>
+                </select>
+                <select id="history-type" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                    <option value="all">すべての変更</option>
+                    <option value="ネット予約">ネット予約追加</option>
+                    <option value="電話番号">電話番号追加</option>
+                    <option value="ジャンル">ジャンル変更</option>
+                    <option value="オープン日">オープン日変更</option>
+                </select>
+                <button class="btn btn-secondary" id="clear-history-btn">履歴をクリア</button>
+            </div>
+
+            <div id="history-list"></div>
+        </div>
+
+        <!-- 設定タブ -->
+        <div id="settings-tab" class="tab-content">
+            <h2 style="margin-bottom: 20px;">⚙️ 設定</h2>
+
+            <div class="api-setup" id="api-status">
+                <h3 style="margin-bottom: 15px;">🔑 Gemini APIキー</h3>
+                <div style="display: flex; gap: 10px;">
+                    <input type="password" id="api-key-input" placeholder="APIキーを入力" style="flex: 1; padding: 12px; border-radius: 8px; border: 2px solid rgba(0,0,0,0.1);">
+                    <button class="btn btn-primary" id="save-api-settings-btn">保存</button>
+                </div>
+                <p style="margin-top: 15px; font-size: 13px;" id="api-status-text">
+                    APIキーが設定されていません
+                </p>
+            </div>
+
+            <div class="success-box">
+                <h3 style="margin-bottom: 10px;">📝 APIキーの取得方法</h3>
+                <ol style="margin-left: 20px; line-height: 2;">
+                    <li><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: #ff6b6b;">Google AI Studio</a> にアクセス</li>
+                    <li>「Create API Key」をクリック</li>
+                    <li>APIキーをコピーして上記に貼り付け</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編集モーダル -->
+    <div class="modal" id="edit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>営業情報を編集</h2>
+                <button class="close-btn" id="close-modal-btn">&times;</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                
+                <div class="input-group">
+                    <label>店舗名</label>
+                    <input type="text" id="edit-name" readonly style="background: #f5f5f5;">
+                </div>
+
+                <div class="input-group">
+                    <label>📞 電話番号（手動入力）</label>
+                    <input type="tel" id="edit-phone" placeholder="078-123-4567">
+                    <small style="color: #666;">※モバイルで表示するとワンタップで発信できます</small>
+                </div>
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>ターゲット度 *</label>
+                        <select id="edit-target" required>
+                            <option value="">選択してください</option>
+                            <option value="A">A（最優先）</option>
+                            <option value="B">B（優先）</option>
+                            <option value="C">C（通常）</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>ステータス *</label>
+                        <select id="edit-status" required>
+                            <option value="未訪問">未訪問</option>
+                            <option value="訪問済み">訪問済み</option>
+                            <option value="契約済み">契約済み</option>
+                            <option value="見送り">見送り</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>アプローチ方法</label>
+                        <select id="edit-approach">
+                            <option value="">選択してください</option>
+                            <option value="電話">電話</option>
+                            <option value="訪問">訪問</option>
+                            <option value="メール">メール</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>営業仮説・メモ</label>
+                    <textarea id="edit-hypothesis" rows="4" placeholder="例：オープン直後で集客に困っている可能性。ネット予約がないため、ホットペッパー導入で効果的。"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">保存</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-btn">キャンセル</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 訪問記録モーダル -->
+    <div class="modal" id="visit-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>訪問記録を追加</h2>
+                <button class="close-btn" id="close-visit-btn">&times;</button>
+            </div>
+            <form id="visit-form">
+                <input type="hidden" id="visit-id">
+                
+                <div class="input-group">
+                    <label>店舗名</label>
+                    <input type="text" id="visit-name" readonly style="background: #f5f5f5;">
+                </div>
+
+                <div class="input-group">
+                    <label>訪問日時 *</label>
+                    <input type="datetime-local" id="visit-date" required>
+                </div>
+
+                <div class="input-group">
+                    <label>訪問メモ</label>
+                    <textarea id="visit-note" rows="4" placeholder="例：オーナーと面談。前向きに検討中。来週見積もりを提出予定。"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>次回訪問推奨日</label>
+                    <input type="date" id="visit-next">
+                    <small style="color: #666;">※未入力の場合、1週間後に自動設定されます</small>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">記録を保存</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-visit-btn">キャンセル</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // グローバル変数
+        var restaurants = [];
+        var extractedResults = [];
+        var apiKey = '';
+        var updateHistory = []; // 更新履歴
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            loadApiKey();
+            loadHistory();
+            renderList();
+            renderHistory();
+            updateDashboard();
+            updateApiStatus();
+            setupEventListeners();
+        });
+
+        // イベントリスナー設定
+        function setupEventListeners() {
+            document.querySelectorAll('.tab').forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    switchTab(this.getAttribute('data-tab'));
+                });
+            });
+
+            var saveApiBtn = document.getElementById('save-api-btn');
+            if (saveApiBtn) saveApiBtn.addEventListener('click', saveApiKeyQuick);
+            
+            var saveApiSettingsBtn = document.getElementById('save-api-settings-btn');
+            if (saveApiSettingsBtn) saveApiSettingsBtn.addEventListener('click', saveApiKey);
+            
+            var extractBtn = document.getElementById('extract-btn');
+            if (extractBtn) extractBtn.addEventListener('click', executeExtraction);
+            
+            var addAllBtn = document.getElementById('add-all-btn');
+            if (addAllBtn) addAllBtn.addEventListener('click', addAllResults);
+            
+            var clearResultsBtn = document.getElementById('clear-results-btn');
+            if (clearResultsBtn) clearResultsBtn.addEventListener('click', clearResults);
+            
+            var exportCsvBtn = document.getElementById('export-csv-btn');
+            if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportCSV);
+            
+            var exportExcelBtn = document.getElementById('export-excel-btn');
+            if (exportExcelBtn) exportExcelBtn.addEventListener('click', exportExcel);
+            
+            var closeModalBtn = document.getElementById('close-modal-btn');
+            if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+            
+            var cancelEditBtn = document.getElementById('cancel-edit-btn');
+            if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeModal);
+            
+            var editForm = document.getElementById('edit-form');
+            if (editForm) editForm.addEventListener('submit', saveEdit);
+
+            var closeVisitBtn = document.getElementById('close-visit-btn');
+            if (closeVisitBtn) closeVisitBtn.addEventListener('click', closeVisitModal);
+            
+            var cancelVisitBtn = document.getElementById('cancel-visit-btn');
+            if (cancelVisitBtn) cancelVisitBtn.addEventListener('click', closeVisitModal);
+            
+            var visitForm = document.getElementById('visit-form');
+            if (visitForm) visitForm.addEventListener('submit', saveVisit);
+
+            var showMapBtn = document.getElementById('show-map-btn');
+            if (showMapBtn) showMapBtn.addEventListener('click', showSelectedOnMap);
+
+            var selectAllBtn = document.getElementById('select-all-btn');
+            if (selectAllBtn) selectAllBtn.addEventListener('click', selectAll);
+
+            var deselectAllBtn = document.getElementById('deselect-all-btn');
+            if (deselectAllBtn) deselectAllBtn.addEventListener('click', deselectAll);
+
+            var deleteSelectedBtn = document.getElementById('delete-selected-btn');
+            if (deleteSelectedBtn) deleteSelectedBtn.addEventListener('click', deleteSelected);
+
+            var historyFilter = document.getElementById('history-filter');
+            if (historyFilter) historyFilter.addEventListener('change', renderHistory);
+
+            var historyType = document.getElementById('history-type');
+            if (historyType) historyType.addEventListener('change', renderHistory);
+
+            var clearHistoryBtn = document.getElementById('clear-history-btn');
+            if (clearHistoryBtn) clearHistoryBtn.addEventListener('click', clearHistory);
+
+            var filterNetReservation = document.getElementById('filter-netreservation');
+            if (filterNetReservation) filterNetReservation.addEventListener('change', renderList);
+
+            var filterPhone = document.getElementById('filter-phone');
+            if (filterPhone) filterPhone.addEventListener('change', renderList);
+
+            var filterUpdated = document.getElementById('filter-updated');
+            if (filterUpdated) filterUpdated.addEventListener('change', renderList);
+
+            var filterTarget = document.getElementById('filter-target');
+            if (filterTarget) filterTarget.addEventListener('change', renderList);
+            
+            var filterStatus = document.getElementById('filter-status');
+            if (filterStatus) filterStatus.addEventListener('change', renderList);
+            
+            var filterSearch = document.getElementById('filter-search');
+            if (filterSearch) filterSearch.addEventListener('input', renderList);
+            
+            var sortBy = document.getElementById('sort-by');
+            if (sortBy) sortBy.addEventListener('change', renderList);
+        }
+
+        // タブ切り替え
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(function(t) {
+                t.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(function(c) {
+                c.classList.remove('active');
+            });
+            
+            document.querySelector('[data-tab="' + tabName + '"]').classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // APIキー管理
+        function loadApiKey() {
+            apiKey = localStorage.getItem('geminiApiKey') || '';
+            if (apiKey) {
+                document.getElementById('api-key-input').value = apiKey;
+                document.getElementById('quick-api-key').value = apiKey;
+            }
+        }
+
+        function saveApiKey() {
+            var key = document.getElementById('api-key-input').value.trim();
+            if (!key) {
+                alert('APIキーを入力してください');
+                return;
+            }
+            apiKey = key;
+            localStorage.setItem('geminiApiKey', key);
+            updateApiStatus();
+            alert('✅ APIキーを保存しました');
+        }
+
+        function saveApiKeyQuick() {
+            var key = document.getElementById('quick-api-key').value.trim();
+            if (!key) {
+                alert('APIキーを入力してください');
+                return;
+            }
+            apiKey = key;
+            localStorage.setItem('geminiApiKey', key);
+            document.getElementById('api-key-input').value = key;
+            updateApiStatus();
+            alert('✅ APIキーを保存しました');
+        }
+
+        function updateApiStatus() {
+            var setupNotice = document.getElementById('api-setup-notice');
+            var statusElement = document.getElementById('api-status');
+            var statusText = document.getElementById('api-status-text');
+            var extractBtn = document.getElementById('extract-btn');
+
+            if (apiKey) {
+                setupNotice.classList.add('configured');
+                setupNotice.innerHTML = '<h3 style="margin-bottom: 10px;">✅ APIキーが設定済みです</h3><p>食べログページをコピペして自動抽出できます</p>';
+                statusElement.classList.add('configured');
+                statusText.textContent = 'APIキーは設定済みです';
+                extractBtn.disabled = false;
+            } else {
+                statusElement.classList.remove('configured');
+                statusText.textContent = 'APIキーが設定されていません';
+                extractBtn.disabled = true;
+            }
+        }
+
+        // Gemini API呼び出し
+        function callGemini(prompt) {
+            if (!apiKey) {
+                return Promise.reject(new Error('APIキーが設定されていません'));
+            }
+
+            var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
+            
+            return fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: prompt
+                        }]
+                    }],
+                    generationConfig: {
+                        temperature: 0.1,
+                        maxOutputTokens: 8192
+                    }
+                })
+            }).then(function(response) {
+                if (!response.ok) {
+                    return response.json().then(function(error) {
+                        throw new Error(error.error && error.error.message || 'API呼び出しに失敗しました');
+                    });
+                }
+                return response.json();
+            }).then(function(data) {
+                return data.candidates[0].content.parts[0].text;
+            });
+        }
+
+        // 食べログ抽出
+        function executeExtraction() {
+            var input = document.getElementById('tabelog-input').value.trim();
+            
+            if (!input) {
+                alert('食べログページの内容を貼り付けてください');
+                return;
+            }
+
+            if (!apiKey) {
+                alert('APIキーを設定してください');
+                document.querySelector('[data-tab="settings"]').click();
+                return;
+            }
+
+            document.getElementById('processing').classList.add('active');
+            document.getElementById('results-preview').classList.remove('active');
+
+            var prompt = '以下のテキストから飲食店情報を抽出してください。\n\n' +
+                'テキスト:\n' + input + '\n\n' +
+                '抽出する情報：\n' +
+                '- 店舗名\n' +
+                '- 住所\n' +
+                '- ジャンル\n' +
+                '- オープン日（YYYY-MM-DD形式）\n' +
+                '- ネット予約の有無（「貯まる・使える」または「貯まる」があればtrue）\n' +
+                '- 最寄り駅\n\n' +
+                '以下のJSON形式で返してください。説明文は一切不要です：\n\n' +
+                '[\n' +
+                '{"name":"店舗名","address":"住所","genre":"ジャンル","openDate":"2025-12-30","hasNetReservation":true,"station":"駅名"}\n' +
+                ']\n\n' +
+                '重要：\n' +
+                '1. 必ずJSON配列で返す\n' +
+                '2. マークダウンや説明文は絶対に含めない\n' +
+                '3. JSONのみを返す';
+
+            callGemini(prompt).then(function(response) {
+                console.log('AI Response:', response);
+                
+                var jsonText = response
+                    .replace(/```json/g, '')
+                    .replace(/```/g, '')
+                    .replace(/^[^[{]*/, '')
+                    .replace(/[^}\]]*$/, '')
+                    .trim();
+                
+                console.log('Cleaned JSON:', jsonText);
+                
+                var results;
+                try {
+                    results = JSON.parse(jsonText);
+                } catch (e) {
+                    console.error('JSON Parse Error:', e);
+                    
+                    try {
+                        var fixedJson = jsonText;
+                        var openBrackets = (fixedJson.match(/\[/g) || []).length;
+                        var closeBrackets = (fixedJson.match(/\]/g) || []).length;
+                        var openBraces = (fixedJson.match(/\{/g) || []).length;
+                        var closeBraces = (fixedJson.match(/\}/g) || []).length;
+                        
+                        for (var i = 0; i < (openBraces - closeBraces); i++) {
+                            fixedJson += '}';
+                        }
+                        for (var i = 0; i < (openBrackets - closeBrackets); i++) {
+                            fixedJson += ']';
+                        }
+                        
+                        console.log('Fixed JSON:', fixedJson);
+                        results = JSON.parse(fixedJson);
+                    } catch (e2) {
+                        alert('AI応答の解析に失敗しました。\n\nもう一度試してください。');
+                        document.getElementById('processing').classList.remove('active');
+                        return;
+                    }
+                }
+                
+                if (!Array.isArray(results) || results.length === 0) {
+                    alert('飲食店情報を抽出できませんでした。');
+                    document.getElementById('processing').classList.remove('active');
+                    return;
+                }
+
+                extractedResults = results;
+                showResults();
+                document.getElementById('processing').classList.remove('active');
+
+            }).catch(function(error) {
+                console.error('エラー:', error);
+                alert('エラーが発生しました:\n' + error.message);
+                document.getElementById('processing').classList.remove('active');
+            });
+        }
+
+        // 結果表示
+        function showResults() {
+            var preview = document.getElementById('results-preview');
+            var container = document.getElementById('results-container');
+            var count = document.getElementById('results-count');
+
+            count.textContent = extractedResults.length;
+            
+            var html = '';
+            for (var i = 0; i < extractedResults.length; i++) {
+                var r = extractedResults[i];
+                html += '<div style="background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #ff6b6b;">';
+                html += '<div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">' + r.name + '</div>';
+                html += '<div style="font-size: 13px; color: #666; line-height: 1.6;">';
+                if (r.openDate) html += '📅 ' + r.openDate + ' | ';
+                html += '📍 ' + (r.address || '住所不明');
+                if (r.genre) html += ' | 🍽️ ' + r.genre;
+                if (r.station) html += ' | 🚉 ' + r.station;
+                if (r.hasNetReservation !== undefined) {
+                    html += ' | ' + (r.hasNetReservation ? '✅ ネット予約あり' : '❌ ネット予約なし');
+                }
+                html += '</div>';
+                html += '</div>';
+            }
+            
+            container.innerHTML = html;
+            preview.classList.add('active');
+        }
+
+        // すべて追加
+        function addAllResults() {
+            if (extractedResults.length === 0) {
+                alert('追加する情報がありません');
+                return;
+            }
+
+            var addedCount = 0;
+            var updatedCount = 0;
+            var duplicateCount = 0;
+            var newStores = [];
+            var updatedStores = [];
+
+            for (var i = 0; i < extractedResults.length; i++) {
+                var r = extractedResults[i];
+                
+                var existingIndex = -1;
+                for (var j = 0; j < restaurants.length; j++) {
+                    if (restaurants[j].name === r.name && restaurants[j].address === r.address) {
+                        existingIndex = j;
+                        break;
+                    }
+                }
+
+                if (existingIndex !== -1) {
+                    var existing = restaurants[existingIndex];
+                    var hasChanges = false;
+                    var changes = [];
+
+                    if (existing.openDate !== r.openDate && r.openDate) {
+                        changes.push('オープン日: ' + (existing.openDate || 'なし') + ' → ' + r.openDate);
+                        existing.openDate = r.openDate;
+                        hasChanges = true;
+                    }
+                    if (existing.genre !== r.genre && r.genre) {
+                        changes.push('ジャンル: ' + (existing.genre || 'なし') + ' → ' + r.genre);
+                        existing.genre = r.genre;
+                        hasChanges = true;
+                    }
+                    if (existing.hasNetReservation !== r.hasNetReservation && r.hasNetReservation !== undefined) {
+                        var oldVal = existing.hasNetReservation === null ? '不明' : (existing.hasNetReservation ? 'あり' : 'なし');
+                        var newVal = r.hasNetReservation ? 'あり' : 'なし';
+                        changes.push('ネット予約: ' + oldVal + ' → ' + newVal);
+                        existing.hasNetReservation = r.hasNetReservation;
+                        hasChanges = true;
+                    }
+                    if (existing.address !== r.address && r.address) {
+                        changes.push('住所更新: ' + r.address);
+                        existing.address = r.address;
+                        hasChanges = true;
+                    }
+                    if (existing.station !== r.station && r.station) {
+                        changes.push('最寄り駅: ' + (existing.station || 'なし') + ' → ' + r.station);
+                        existing.station = r.station;
+                        hasChanges = true;
+                    }
+                    if (existing.budget !== r.budget && r.budget) {
+                        changes.push('予算追加: ' + r.budget);
+                        existing.budget = r.budget;
+                        hasChanges = true;
+                    }
+
+                    if (hasChanges) {
+                        updatedCount++;
+                        updatedStores.push({
+                            name: r.name,
+                            changes: changes
+                        });
+                        existing.lastUpdated = new Date().toISOString(); // 更新日時を記録
+                        addToHistory(r.name, changes); // 履歴に追加
+                    } else {
+                        duplicateCount++;
+                    }
+                } else {
+                    restaurants.push({
+                        id: Date.now() + Math.random(),
+                        name: r.name,
+                        address: r.address || '',
+                        genre: r.genre || '',
+                        openDate: r.openDate || '',
+                        hasNetReservation: r.hasNetReservation !== undefined ? r.hasNetReservation : null,
+                        phone: '',
+                        budget: r.budget || '',
+                        station: r.station || '',
+                        targetLevel: '',
+                        status: '未訪問',
+                        approach: '',
+                        hypothesis: '',
+                        visitHistory: [],
+                        nextVisitDate: '',
+                        createdAt: new Date().toISOString(),
+                        aiExtracted: true
+                    });
+                    addedCount++;
+                    newStores.push(r.name);
+                }
+            }
+
+            saveData();
+            renderList();
+            
+            var message = '';
+            if (addedCount > 0) {
+                message += '🆕 新規追加: ' + addedCount + '件\n';
+            }
+            if (updatedCount > 0) {
+                message += '\n🔄 情報更新: ' + updatedCount + '件\n';
+                for (var k = 0; k < updatedStores.length; k++) {
+                    message += '\n【' + updatedStores[k].name + '】\n';
+                    for (var m = 0; m < updatedStores[k].changes.length; m++) {
+                        message += '  ・' + updatedStores[k].changes[m] + '\n';
+                    }
+                }
+            }
+            if (duplicateCount > 0) {
+                message += '\n変更なし: ' + duplicateCount + '件\n';
+            }
+
+            alert(message || '処理が完了しました');
+            
+            clearResults();
+            document.querySelector('[data-tab="list"]').click();
+        }
+
+        // 結果クリア
+        function clearResults() {
+            extractedResults = [];
+            document.getElementById('results-preview').classList.remove('active');
+            document.getElementById('tabelog-input').value = '';
+        }
+
+        // リスト表示
+        function renderList() {
+            var filterTarget = document.getElementById('filter-target').value;
+            var filterStatus = document.getElementById('filter-status').value;
+            var filterSearch = document.getElementById('filter-search').value.toLowerCase();
+            var filterNetReservation = document.getElementById('filter-netreservation') ? document.getElementById('filter-netreservation').value : 'all';
+            var filterPhone = document.getElementById('filter-phone') ? document.getElementById('filter-phone').value : 'all';
+            var filterUpdated = document.getElementById('filter-updated') ? document.getElementById('filter-updated').value : 'all';
+            var sortBy = document.getElementById('sort-by').value;
+
+            var now = new Date();
+
+            var filtered = restaurants.filter(function(r) {
+                var matchTarget = filterTarget === 'all' || 
+                                 (filterTarget === 'unset' && !r.targetLevel) ||
+                                 r.targetLevel === filterTarget;
+                var matchStatus = filterStatus === 'all' || r.status === filterStatus;
+                var matchSearch = !filterSearch || 
+                    r.name.toLowerCase().indexOf(filterSearch) !== -1 || 
+                    r.address.toLowerCase().indexOf(filterSearch) !== -1;
+                
+                // ネット予約フィルター
+                var matchNetReservation = filterNetReservation === 'all' ||
+                    (filterNetReservation === 'true' && r.hasNetReservation === true) ||
+                    (filterNetReservation === 'false' && r.hasNetReservation === false) ||
+                    (filterNetReservation === 'null' && r.hasNetReservation === null);
+                
+                // 電話番号フィルター
+                var matchPhone = filterPhone === 'all' ||
+                    (filterPhone === 'yes' && r.phone) ||
+                    (filterPhone === 'no' && !r.phone);
+                
+                // 更新日フィルター
+                var matchUpdated = filterUpdated === 'all';
+                if (filterUpdated !== 'all' && r.lastUpdated) {
+                    var lastUpdate = new Date(r.lastUpdated);
+                    var daysDiff = (now - lastUpdate) / (1000 * 60 * 60 * 24);
+                    
+                    if (filterUpdated === 'today') matchUpdated = daysDiff <= 1;
+                    else if (filterUpdated === 'week') matchUpdated = daysDiff <= 7;
+                    else if (filterUpdated === 'month') matchUpdated = daysDiff <= 30;
+                }
+                
+                return matchTarget && matchStatus && matchSearch && matchNetReservation && matchPhone && matchUpdated;
+            });
+
+            filtered.sort(function(a, b) {
+                if (sortBy === 'opendate-desc') {
+                    return (b.openDate || '').localeCompare(a.openDate || '');
+                } else if (sortBy === 'opendate-asc') {
+                    return (a.openDate || '').localeCompare(b.openDate || '');
+                } else if (sortBy === 'target-asc') {
+                    return (a.targetLevel || 'Z').localeCompare(b.targetLevel || 'Z');
+                } else if (sortBy === 'nextvisit-asc') {
+                    return (a.nextVisitDate || '9999-12-31').localeCompare(b.nextVisitDate || '9999-12-31');
+                } else if (sortBy === 'updated-desc') {
+                    return (b.lastUpdated || '').localeCompare(a.lastUpdated || '');
+                } else if (sortBy === 'name-asc') {
+                    return a.name.localeCompare(b.name);
+                }
+                return 0;
+            });
+
+            document.getElementById('stat-total').textContent = restaurants.length;
+            document.getElementById('stat-target-a').textContent = 
+                restaurants.filter(function(r) { return r.targetLevel === 'A'; }).length;
+            document.getElementById('stat-unvisited').textContent = 
+                restaurants.filter(function(r) { return r.status === '未訪問'; }).length;
+            document.getElementById('stat-contracted').textContent = 
+                restaurants.filter(function(r) { return r.status === '契約済み'; }).length;
+
+            var listContainer = document.getElementById('restaurant-list');
+            
+            if (filtered.length === 0) {
+                listContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🍽️</div><h3>まだ店舗が登録されていません</h3><p>「食べログ抽出」タブでデータを取り込んでください</p></div>';
+                return;
+            }
+
+            var html = '';
+            for (var i = 0; i < filtered.length; i++) {
+                var r = filtered[i];
+                var targetClass = r.targetLevel ? 'target-' + r.targetLevel.toLowerCase() : '';
+
+                html += '<div class="restaurant-card ' + targetClass + '" id="card-' + r.id + '">';
+                html += '<div class="restaurant-header">';
+                html += '<div class="restaurant-name-section">';
+                html += '<input type="checkbox" class="route-checkbox" data-id="' + r.id + '" onchange="updateSelectedCount()">';
+                html += '<div class="restaurant-name">' + r.name;
+                if (r.aiExtracted) html += ' <span style="background: #667eea; color: white; padding: 3px 8px; border-radius: 10px; font-size: 11px;">🤖</span>';
+                html += '</div>';
+                html += '</div>';
+                html += '<div class="restaurant-tags">';
+                if (r.targetLevel) {
+                    html += '<span class="tag tag-target-' + r.targetLevel.toLowerCase() + '">ターゲット' + r.targetLevel + '</span>';
+                }
+                html += '<span class="tag tag-status">' + r.status + '</span>';
+                if (r.nextVisitDate) {
+                    html += '<span class="tag tag-next-visit">次回: ' + r.nextVisitDate + '</span>';
+                }
+                html += '</div>';
+                html += '</div>';
+
+                html += '<div class="restaurant-details">';
+                if (r.openDate) html += '<div class="detail-item"><strong>オープン日:</strong> ' + r.openDate + '</div>';
+                html += '<div class="detail-item"><strong>住所:</strong> <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address) + '" target="_blank">' + r.address + '</a></div>';
+                if (r.genre) html += '<div class="detail-item"><strong>ジャンル:</strong> ' + r.genre + '</div>';
+                if (r.station) html += '<div class="detail-item"><strong>最寄り駅:</strong> ' + r.station + '</div>';
+                if (r.phone) html += '<div class="detail-item"><strong>電話:</strong> <a href="tel:' + r.phone + '" class="phone-link">📞 ' + r.phone + '</a></div>';
+                if (r.hasNetReservation !== null) {
+                    html += '<div class="detail-item"><strong>ネット予約:</strong> ' + (r.hasNetReservation ? 'あり' : 'なし') + '</div>';
+                }
+                html += '</div>';
+
+                if (r.hypothesis || r.approach) {
+                    html += '<div class="sales-info">';
+                    html += '<h4>📝 営業情報</h4>';
+                    if (r.approach) html += '<div style="font-size: 13px; margin-bottom: 5px;"><strong>アプローチ:</strong> ' + r.approach + '</div>';
+                    if (r.hypothesis) html += '<div style="font-size: 13px;">' + r.hypothesis + '</div>';
+                    html += '</div>';
+                }
+
+                if (r.visitHistory && r.visitHistory.length > 0) {
+                    html += '<div class="visit-history">';
+                    html += '<h4>📅 訪問履歴（' + r.visitHistory.length + '回）</h4>';
+                    for (var j = r.visitHistory.length - 1; j >= Math.max(0, r.visitHistory.length - 3); j--) {
+                        var v = r.visitHistory[j];
+                        html += '<div class="visit-item">';
+                        html += '<strong>' + v.date + '</strong> ';
+                        if (v.note) html += '- ' + v.note;
+                        html += '</div>';
+                    }
+                    html += '</div>';
+                }
+
+                html += '<div class="restaurant-actions">';
+                html += '<button class="btn-small btn-edit" onclick="editRestaurant(' + r.id + ')">✏️ 編集</button>';
+                html += '<button class="btn-small btn-visit" onclick="addVisitRecord(' + r.id + ')">📅 訪問記録</button>';
+                html += '<button class="btn-small btn-delete" onclick="deleteRestaurant(' + r.id + ')">🗑️ 削除</button>';
+                html += '</div>';
+                html += '</div>';
+            }
+            
+            listContainer.innerHTML = html;
+            updateSelectedCount();
+        }
+
+        // 選択カウント更新
+        function updateSelectedCount() {
+            var checkboxes = document.querySelectorAll('.route-checkbox:checked');
+            var count = checkboxes.length;
+            document.getElementById('selected-count').textContent = count + '件選択中';
+            document.getElementById('show-map-btn').disabled = count === 0;
+            var deleteBtn = document.getElementById('delete-selected-btn');
+            if (deleteBtn) deleteBtn.disabled = count === 0;
+        }
+
+        // 全選択
+        function selectAll() {
+            document.querySelectorAll('.route-checkbox').forEach(function(cb) {
+                cb.checked = true;
+            });
+            updateSelectedCount();
+        }
+
+        // 選択解除
+        function deselectAll() {
+            document.querySelectorAll('.route-checkbox').forEach(function(cb) {
+                cb.checked = false;
+            });
+            updateSelectedCount();
+        }
+
+        // 地図表示
+        function showSelectedOnMap() {
+            var checkboxes = document.querySelectorAll('.route-checkbox:checked');
+            var selected = [];
+            
+            checkboxes.forEach(function(cb) {
+                var id = parseFloat(cb.getAttribute('data-id'));
+                var restaurant = restaurants.find(function(r) { return r.id === id; });
+                if (restaurant && restaurant.address) {
+                    selected.push(restaurant);
+                }
+            });
+
+            if (selected.length === 0) {
+                alert('住所が登録されている店舗を選択してください');
+                return;
+            }
+
+            // Googleマップに複数地点を表示
+            var url = 'https://www.google.com/maps/dir/';
+            for (var i = 0; i < selected.length; i++) {
+                url += encodeURIComponent(selected[i].address) + '/';
+            }
+            
+            window.open(url, '_blank');
+        }
+
+        // 編集
+        function editRestaurant(id) {
+            var restaurant = restaurants.find(function(r) { return r.id === id; });
+            if (!restaurant) return;
+
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-name').value = restaurant.name;
+            document.getElementById('edit-phone').value = restaurant.phone || '';
+            document.getElementById('edit-target').value = restaurant.targetLevel || '';
+            document.getElementById('edit-status').value = restaurant.status;
+            document.getElementById('edit-approach').value = restaurant.approach || '';
+            document.getElementById('edit-hypothesis').value = restaurant.hypothesis || '';
+
+            document.getElementById('edit-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('edit-modal').classList.remove('active');
+        }
+
+        function saveEdit(event) {
+            event.preventDefault();
+
+            var id = parseFloat(document.getElementById('edit-id').value);
+            var restaurant = restaurants.find(function(r) { return r.id === id; });
+            
+            if (!restaurant) return;
+
+            restaurant.phone = document.getElementById('edit-phone').value;
+            restaurant.targetLevel = document.getElementById('edit-target').value;
+            restaurant.status = document.getElementById('edit-status').value;
+            restaurant.approach = document.getElementById('edit-approach').value;
+            restaurant.hypothesis = document.getElementById('edit-hypothesis').value;
+
+            saveData();
+            renderList();
+            closeModal();
+            alert('✅ 営業情報を保存しました');
+        }
+
+        // 訪問記録
+        function addVisitRecord(id) {
+            var restaurant = restaurants.find(function(r) { return r.id === id; });
+            if (!restaurant) return;
+
+            document.getElementById('visit-id').value = id;
+            document.getElementById('visit-name').value = restaurant.name;
+            
+            // 現在日時をデフォルト値に
+            var now = new Date();
+            var dateStr = now.getFullYear() + '-' + 
+                          String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                          String(now.getDate()).padStart(2, '0') + 'T' + 
+                          String(now.getHours()).padStart(2, '0') + ':' + 
+                          String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('visit-date').value = dateStr;
+            
+            // 次回訪問日（1週間後）
+            var nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+            var nextDateStr = nextWeek.getFullYear() + '-' + 
+                              String(nextWeek.getMonth() + 1).padStart(2, '0') + '-' + 
+                              String(nextWeek.getDate()).padStart(2, '0');
+            document.getElementById('visit-next').value = nextDateStr;
+            
+            document.getElementById('visit-note').value = '';
+
+            document.getElementById('visit-modal').classList.add('active');
+        }
+
+        function closeVisitModal() {
+            document.getElementById('visit-modal').classList.remove('active');
+        }
+
+        function saveVisit(event) {
+            event.preventDefault();
+
+            var id = parseFloat(document.getElementById('visit-id').value);
+            var restaurant = restaurants.find(function(r) { return r.id === id; });
+            
+            if (!restaurant) return;
+
+            var visitDate = document.getElementById('visit-date').value;
+            var visitNote = document.getElementById('visit-note').value;
+            var nextVisit = document.getElementById('visit-next').value;
+
+            if (!restaurant.visitHistory) {
+                restaurant.visitHistory = [];
+            }
+
+            restaurant.visitHistory.push({
+                date: visitDate,
+                note: visitNote,
+                nextVisit: nextVisit
+            });
+
+            restaurant.nextVisitDate = nextVisit;
+            restaurant.status = '訪問済み';
+
+            saveData();
+            renderList();
+            closeVisitModal();
+            alert('✅ 訪問記録を保存しました');
+        }
+
+        // 削除
+        function deleteRestaurant(id) {
+            if (!confirm('この店舗を削除しますか？')) return;
+            restaurants = restaurants.filter(function(r) { return r.id !== id; });
+            saveData();
+            renderList();
+        }
+
+        // CSV出力
+        function exportCSV() {
+            if (restaurants.length === 0) {
+                alert('出力するデータがありません');
+                return;
+            }
+
+            var csv = '\uFEFF';
+            csv += '店舗名,住所,ジャンル,オープン日,ネット予約,電話番号,最寄り駅,ターゲット度,ステータス,次回訪問日,アプローチ方法,営業仮説,訪問回数\n';
+
+            for (var i = 0; i < restaurants.length; i++) {
+                var r = restaurants[i];
+                csv += '"' + r.name + '",';
+                csv += '"' + r.address + '",';
+                csv += '"' + r.genre + '",';
+                csv += '"' + r.openDate + '",';
+                csv += '"' + (r.hasNetReservation !== null ? (r.hasNetReservation ? 'あり' : 'なし') : '') + '",';
+                csv += '"' + r.phone + '",';
+                csv += '"' + r.station + '",';
+                csv += '"' + r.targetLevel + '",';
+                csv += '"' + r.status + '",';
+                csv += '"' + r.nextVisitDate + '",';
+                csv += '"' + r.approach + '",';
+                csv += '"' + (r.hypothesis || '').replace(/"/g, '""') + '",';
+                csv += '"' + (r.visitHistory ? r.visitHistory.length : 0) + '"\n';
+            }
+
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'hotpepper-sales-' + new Date().toISOString().slice(0, 10) + '.csv';
+            link.click();
+        }
+
+        // Excel出力
+        function exportExcel() {
+            if (restaurants.length === 0) {
+                alert('出力するデータがありません');
+                return;
+            }
+
+            var data = [
+                ['店舗名', '住所', 'ジャンル', 'オープン日', 'ネット予約', '電話番号', '最寄り駅', 'ターゲット度', 'ステータス', '次回訪問日', 'アプローチ方法', '営業仮説', '訪問回数']
+            ];
+
+            for (var i = 0; i < restaurants.length; i++) {
+                var r = restaurants[i];
+                data.push([
+                    r.name,
+                    r.address,
+                    r.genre,
+                    r.openDate,
+                    r.hasNetReservation !== null ? (r.hasNetReservation ? 'あり' : 'なし') : '',
+                    r.phone,
+                    r.station,
+                    r.targetLevel,
+                    r.status,
+                    r.nextVisitDate,
+                    r.approach,
+                    r.hypothesis,
+                    r.visitHistory ? r.visitHistory.length : 0
+                ]);
+            }
+
+            var ws = XLSX.utils.aoa_to_sheet(data);
+            var wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '営業リスト');
+            XLSX.writeFile(wb, 'hotpepper-sales-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+        }
+
+        // データ管理
+        function saveData() {
+            localStorage.setItem('salesRestaurantData', JSON.stringify(restaurants));
+        }
+
+        function loadData() {
+            var saved = localStorage.getItem('salesRestaurantData');
+            if (saved) {
+                restaurants = JSON.parse(saved);
+            }
+        }
+
+        function saveHistory() {
+            localStorage.setItem('updateHistory', JSON.stringify(updateHistory));
+        }
+
+        function loadHistory() {
+            var saved = localStorage.getItem('updateHistory');
+            if (saved) {
+                updateHistory = JSON.parse(saved);
+            }
+        }
+
+        // 更新履歴を追加
+        function addToHistory(storeName, changes) {
+            var entry = {
+                timestamp: new Date().toISOString(),
+                storeName: storeName,
+                changes: changes
+            };
+            updateHistory.unshift(entry); // 新しい順
+            
+            // 最大1000件まで保存
+            if (updateHistory.length > 1000) {
+                updateHistory = updateHistory.slice(0, 1000);
+            }
+            
+            saveHistory();
+        }
+
+        // 更新履歴を表示
+        function renderHistory() {
+            var filter = document.getElementById('history-filter').value;
+            var type = document.getElementById('history-type').value;
+            var container = document.getElementById('history-list');
+            
+            if (!container) return;
+            
+            var now = new Date();
+            var filtered = updateHistory.filter(function(h) {
+                var timestamp = new Date(h.timestamp);
+                var daysDiff = (now - timestamp) / (1000 * 60 * 60 * 24);
+                
+                // 期間フィルター
+                if (filter === 'today' && daysDiff > 1) return false;
+                if (filter === 'week' && daysDiff > 7) return false;
+                if (filter === 'month' && daysDiff > 30) return false;
+                
+                // 種類フィルター
+                if (type !== 'all') {
+                    var hasType = h.changes.some(function(c) {
+                        return c.indexOf(type) !== -1;
+                    });
+                    if (!hasType) return false;
+                }
+                
+                return true;
+            });
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><h3>更新履歴がありません</h3></div>';
+                return;
+            }
+            
+            var html = '';
+            for (var i = 0; i < filtered.length; i++) {
+                var h = filtered[i];
+                var date = new Date(h.timestamp);
+                var dateStr = date.getFullYear() + '-' + 
+                             String(date.getMonth() + 1).padStart(2, '0') + '-' + 
+                             String(date.getDate()).padStart(2, '0') + ' ' + 
+                             String(date.getHours()).padStart(2, '0') + ':' + 
+                             String(date.getMinutes()).padStart(2, '0');
+                
+                // 重要度判定
+                var isImportant = h.changes.some(function(c) {
+                    return c.indexOf('ネット予約') !== -1;
+                });
+                
+                html += '<div style="background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid ' + (isImportant ? '#10b981' : '#3b82f6') + ';">';
+                html += '<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">';
+                html += '<div style="font-weight: bold; font-size: 16px;">' + h.storeName;
+                if (isImportant) html += ' <span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: 5px;">⭐重要</span>';
+                html += '</div>';
+                html += '<div style="font-size: 12px; color: #666;">' + dateStr + '</div>';
+                html += '</div>';
+                html += '<div style="font-size: 13px; color: #666; line-height: 1.8;">';
+                for (var j = 0; j < h.changes.length; j++) {
+                    html += '・' + h.changes[j] + '<br>';
+                }
+                html += '</div>';
+                html += '</div>';
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // ダッシュボード更新
+        function updateDashboard() {
+            var now = new Date();
+            var weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            
+            // 今週の更新数
+            var weekUpdates = updateHistory.filter(function(h) {
+                return new Date(h.timestamp) > weekAgo;
+            }).length;
+            
+            // ネット予約追加数
+            var netAdded = updateHistory.filter(function(h) {
+                return new Date(h.timestamp) > weekAgo && h.changes.some(function(c) {
+                    return c.indexOf('ネット予約') !== -1 && c.indexOf('→ あり') !== -1;
+                });
+            }).length;
+            
+            // 電話番号追加数
+            var phoneAdded = updateHistory.filter(function(h) {
+                return new Date(h.timestamp) > weekAgo && h.changes.some(function(c) {
+                    return c.indexOf('電話番号追加') !== -1 || c.indexOf('phone') !== -1;
+                });
+            }).length;
+            
+            document.getElementById('dash-week-updates').textContent = weekUpdates + '件';
+            document.getElementById('dash-net-added').textContent = netAdded + '件';
+            document.getElementById('dash-phone-added').textContent = phoneAdded + '件';
+            
+            // ホット情報
+            var hotList = document.getElementById('hot-updates-list');
+            var recentImportant = updateHistory.filter(function(h) {
+                return new Date(h.timestamp) > weekAgo && h.changes.some(function(c) {
+                    return c.indexOf('ネット予約') !== -1 && c.indexOf('→ あり') !== -1;
+                });
+            }).slice(0, 5);
+            
+            if (recentImportant.length === 0) {
+                hotList.innerHTML = '<div style="color: #999;">今週の重要な更新はありません</div>';
+            } else {
+                var hotHtml = '';
+                for (var i = 0; i < recentImportant.length; i++) {
+                    hotHtml += '・<strong>' + recentImportant[i].storeName + '</strong>: ' + recentImportant[i].changes[0] + '<br>';
+                }
+                hotList.innerHTML = hotHtml;
+            }
+        }
+
+        // 履歴クリア
+        function clearHistory() {
+            if (!confirm('更新履歴をすべて削除しますか？')) return;
+            updateHistory = [];
+            saveHistory();
+            renderHistory();
+            updateDashboard();
+            alert('✅ 更新履歴をクリアしました');
+        }
+
+        // 選択削除
+        function deleteSelected() {
+            var checkboxes = document.querySelectorAll('.route-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert('削除する店舗を選択してください');
+                return;
+            }
+            
+            if (!confirm(checkboxes.length + '件の店舗を削除しますか？')) return;
+            
+            var idsToDelete = [];
+            checkboxes.forEach(function(cb) {
+                idsToDelete.push(parseFloat(cb.getAttribute('data-id')));
+            });
+            
+            restaurants = restaurants.filter(function(r) {
+                return idsToDelete.indexOf(r.id) === -1;
+            });
+            
+            saveData();
+            renderList();
+            alert('✅ ' + idsToDelete.length + '件の店舗を削除しました');
+        }
+    </script>
+</body>
+</html>
